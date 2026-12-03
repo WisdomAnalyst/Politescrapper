@@ -263,7 +263,7 @@ if __name__ == "__main__":
     try:
         books = discover_books(START_URL)
         summary["discovered"] = len(books)
-        books += [(url, "--add-url") for url in args.add_url]
+        books += [(url, START_URL) for url in args.add_url]
         raw_records = collect_raw_records(books, summary["failed_pages"])
         store_records(raw_records, summary)
     except (FetchError, requests.RequestException) as exc:
