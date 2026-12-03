@@ -19,3 +19,11 @@
   is small and fixed, and requests will be identified, slow, and cached.
 
 I will not reuse this code on another site without checking its rules and terms first.
+
+## Known data quirks
+- Most descriptions (58 of 60 in the sandbox) contain the opening sentence
+  twice and end with "...more". The duplication is in the source HTML, so the
+  scraper stores the text verbatim. Stage 4 removes only the trailing "...more"
+  marker. Repeated sentences are never removed automatically.
+- No book in the sandbox lacks a description paragraph, so the `null` path is
+  covered by tests only, not by live data.

@@ -1,4 +1,4 @@
-#The Polite Scraper
+# FlyRank A9 — The Polite Scraper
 # Stages 1–3: fetch, discover, extract raw book records.
 
 import json
@@ -107,9 +107,7 @@ def extract_book(html: str, product_url: str, source_page: str) -> dict:
         raise ValueError("no div.product_main on page")
 
     title = text_or_none(product.select_one("h1"))
-
     price_text = text_or_none(product.select_one("p.price_color"))
-
     availability_text = text_or_none(product.select_one("p.availability"))
 
     rating_node = product.select_one("p.star-rating")
