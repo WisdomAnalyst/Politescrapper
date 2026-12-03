@@ -156,12 +156,57 @@ def collect_raw_records(books: list[tuple[str, str]]) -> list[dict]:
     return records
 
 
+# ---- Stage 4: normalize, validate, store -----------------------------------
+
+from schema import build_record  # noqa: E402
+
+OUTPUT_DIR = ROOT / "output"
+
+
+def write_json(path: Path, data) -> None:
+    path.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+
+def store_records(raw_records: list[dict]) -> None:
+    valid: dict[str, dict] = {}   # keyed by product_url: the record's identity
+    errors: list[dict] = []
+    duplicates = 0
+
+    for raw in raw_records:
+        try:
+            record = build_record(raw)
+        except ValueError as exc:  # pydantic's ValidationError is a ValueError
+            errors.append({
+                "product_url": raw.get("product_url"),
+                "reason": str(exc),
+                "raw": raw,
+            })
+            continue
+
+        if record["product_url"] in valid:
+            duplicates += 1  # the same book counts once
+            continue
+        valid[record["product_url"]] = record
+
+    books = sorted(valid.values(), key=lambda r: r["product_url"])
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    write_json(OUTPUT_DIR / "books.json", books)
+    write_json(OUTPUT_DIR / "errors.json", errors)
+
+    print(f"valid_records={len(books)}")
+    print(f"invalid_records={len(errors)}")
+    print(f"duplicate_records={duplicates}")
+
+
 if __name__ == "__main__":
     try:
         books = discover_books(START_URL)
-        records = collect_raw_records(books)
-        if records:
-            print(json.dumps(records[0], indent=2, ensure_ascii=False))
+        raw_records = collect_raw_records(books)
+        store_records(raw_records)
     except requests.RequestException as exc:
         print(f"Network error: {exc}", file=sys.stderr)
         sys.exit(1)
